@@ -42,7 +42,7 @@ echo "✅ Docker images pulled"
 
 # Build Gradio container
 echo "🔨 Building Gradio container..."
-docker-compose build gradio
+docker-compose build --no-cache gradio
 
 echo "✅ Gradio container built"
 
@@ -54,11 +54,11 @@ echo "⏳ Waiting for Ollama container to be ready..."
 sleep 10
 
 # Pull Qwen 2.5 model
-echo "📥 Pulling Qwen 2.5:7b model (this may take several minutes)..."
-docker exec japanese_teacher_ollama ollama pull qwen2.5:7b
+echo "📥 Pulling Qwen 2.5:3b model (this may take several minutes)..."
+docker exec japanese_teacher_ollama ollama pull qwen2.5:3b
 
 if [ $? -eq 0 ]; then
-    echo "✅ Qwen 2.5:7b model pulled successfully"
+    echo "✅ Qwen 2.5:3b model pulled successfully"
 else
     echo "⚠️ Warning: Failed to pull Qwen model. You may need to pull it manually."
 fi
