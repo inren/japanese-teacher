@@ -1,0 +1,12 @@
+# Python 3.11 Dependencies for Japanese Teacher Project
+# Web Interface
+gradio>=4.0.0
+
+# HTTP Client for API calls
+requests>=2.31.0
+
+# Audio processing (lightweight)
+soundfile>=0.12.0
+
+# Utilities
+python-dotenv>=1.0.0

@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # Faster Whisper GPU Container for Speech-to-Text
+  whisper:
+    image: fedirz/faster-whisper-server:latest-cuda
+    container_name: japanese_teacher_whisper
+    ports:
+      - "9000:8000"
+    environment:
+      - WHISPER_MODEL=large-v3
+      - WHISPER_LANGUAGE=ja
+    volumes:
+      - whisper_models:/root/.cache/huggingface
+      - ${VOLUME_PATH:-/opt/data/docker/volumes/japan_lehrer}/audio:/audio
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks:
+      - japanese_teacher_network
+      - eisberg-dev
+
+  # Ollama Container for LLM Feedback (Qwen 2.5)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: japanese_teacher_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+      - ${VOLUME_PATH:-/opt/data/docker/volumes/japan_lehrer}/data:/data
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks:
+      - japanese_teacher_network
+      - eisberg-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Gradio Web Interface
+  gradio:
+    build: .
+    container_name: japanese_teacher_gradio
+    ports:
+      - "7860:7860"
+    volumes:
+      - ${VOLUME_PATH:-/opt/data/docker/volumes/japan_lehrer}/audio:/tmp/audio
+      - ${VOLUME_PATH:-/opt/data/docker/volumes/japan_lehrer}/logs:/app/logs
+    environment:
+      - WHISPER_URL=http://whisper:8000
+      - OLLAMA_URL=http://ollama:11434
+    depends_on:
+      - whisper
+      - ollama
+    networks:
+      - japanese_teacher_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  whisper_models:
+    driver: local
+  ollama_models:
+    driver: local
+
+networks:
+  japanese_teacher_network:
+    driver: bridge
+  eisberg-dev:
+    external: true
