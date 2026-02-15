@@ -23,7 +23,8 @@ WHISPER_URL = os.getenv("WHISPER_URL", "http://whisper:8000")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama:11434")
 
 whisper_client = WhisperClient(base_url=WHISPER_URL)
-ollama_client = OllamaClient(base_url=OLLAMA_URL, model="qwen2.5:7b")
+# Using 3B model for better laptop performance (was 7B)
+ollama_client = OllamaClient(base_url=OLLAMA_URL, model="qwen2.5:3b")
 
 logger.info(f"Whisper URL: {WHISPER_URL}")
 logger.info(f"Ollama URL: {OLLAMA_URL}")
